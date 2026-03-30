@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tandav Esports — BGMI Tournament Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --gold:#c9a84c;--gold-light:#f5e6a3;--gold-dark:#8b6914;
+  --black:#080807;--deep:#0f0e0b;--surface:#141310;--surface2:#1a1814;
+  --border:rgba(201,168,76,0.12);--border2:rgba(201,168,76,0.28);
+  --text:#e8d5a3;--muted:#7a6a4a;--dim:#3a3220;
+  --success:#2d6a3f;--success-text:#6fcf97;
+  --danger:#6a2d2d;--danger-text:#eb5757;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--black);color:var(--text);font-family:'Rajdhani',sans-serif;overflow-x:hidden;}
+
+/* PAGES */
+.page{display:none;min-height:100vh;}
+.page.active{display:block;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:60px;background:rgba(8,8,7,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);}
+.nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none;}
+.nav-logo-text{font-family:'Cinzel',serif;font-weight:900;font-size:15px;letter-spacing:4px;background:linear-gradient(135deg,#c9a84c,#f5e6a3,#c9a84c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.nav-links{display:flex;gap:6px;align-items:center;}
+.nav-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:7px 16px;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:all 0.2s;}
+.nav-btn:hover{border-color:var(--gold-dark);color:var(--gold);}
+.nav-btn.gold{background:var(--gold);color:var(--black);border-color:var(--gold);}
+.nav-btn.gold:hover{background:var(--gold-light);}
+.nav-user{display:flex;align-items:center;gap:10px;}
+.nav-user-name{font-size:13px;font-weight:600;color:var(--gold);letter-spacing:1px;}
+
+/* BACK BTN */
+.back-btn{display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px 16px;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:all 0.2s;margin-bottom:24px;}
+.back-btn:hover{border-color:var(--gold-dark);color:var(--gold);}
+.back-btn::before{content:'←';font-size:14px;}
+
+/* GRID BG */
+.grid-bg{position:fixed;inset:0;background-image:linear-gradient(rgba(201,168,76,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0;}
+
+/* CONTENT WRAPPER */
+.content{position:relative;z-index:1;padding-top:60px;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 20px 60px;position:relative;}
+.hero-glow{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);width:500px;height:500px;background:radial-gradient(ellipse,rgba(201,168,76,0.07) 0%,transparent 70%);pointer-events:none;}
+.hero-emblem svg{filter:drop-shadow(0 0 20px rgba(201,168,76,0.4));animation:float 4s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.hero-title{font-family:'Cinzel',serif;font-size:clamp(44px,9vw,88px);font-weight:900;letter-spacing:10px;background:linear-gradient(135deg,#8b6914 0%,#c9a84c 30%,#f5e6a3 50%,#c9a84c 70%,#8b6914 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin:16px 0 8px;}
+.hero-sub{font-family:'Cinzel',serif;font-size:13px;letter-spacing:8px;color:var(--muted);text-transform:uppercase;}
+.hero-desc{max-width:460px;font-size:15px;font-weight:300;color:var(--muted);line-height:1.8;margin:24px auto 0;}
+.hero-btns{display:flex;gap:14px;justify-content:center;margin-top:36px;flex-wrap:wrap;}
+.hero-stats{display:flex;gap:40px;justify-content:center;margin-top:56px;padding-top:36px;border-top:1px solid var(--border);flex-wrap:wrap;}
+.stat-num{font-family:'Cinzel',serif;font-size:26px;font-weight:700;color:var(--gold);display:block;}
+.stat-label{font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-top:4px;display:block;}
+
+/* BUTTONS */
+.btn-primary{background:var(--gold);color:var(--black);border:none;padding:13px 32px;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:all 0.2s;display:inline-block;text-decoration:none;}
+.btn-primary:hover{background:var(--gold-light);transform:translateY(-2px);box-shadow:0 8px 20px rgba(201,168,76,0.25);}
+.btn-outline{background:transparent;color:var(--gold);border:1px solid var(--border2);padding:13px 32px;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:all 0.2s;display:inline-block;text-decoration:none;}
+.btn-outline:hover{border-color:var(--gold);background:rgba(201,168,76,0.07);}
+.btn-sm{padding:9px 20px;font-size:11px;}
+.btn-danger{background:var(--danger);color:var(--danger-text);border:1px solid rgba(235,87,87,0.3);}
+.btn-danger:hover{background:#7a3535;}
+.btn-success{background:var(--success);color:var(--success-text);border:1px solid rgba(111,207,151,0.3);}
+
+/* SECTION */
+.section{padding:70px 32px;max-width:1100px;margin:0 auto;position:relative;z-index:1;}
+.section-header{text-align:center;margin-bottom:48px;}
+.section-eyebrow{font-size:10px;letter-spacing:5px;color:var(--gold);text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px;}
+.section-eyebrow::before,.section-eyebrow::after{content:'';width:36px;height:1px;background:var(--gold-dark);}
+.section-title{font-family:'Cinzel',serif;font-size:clamp(22px,3.5vw,32px);font-weight:700;color:var(--text);letter-spacing:2px;}
+.gold-line{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--border2),transparent);}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;transition:border-color 0.2s;}
+.card:hover{border-color:var(--border2);}
+.card-header{border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.card-title{font-family:'Cinzel',serif;font-size:16px;font-weight:700;color:var(--text);letter-spacing:1px;}
+
+/* FORMS */
+.form-group{margin-bottom:16px;}
+.form-label{display:block;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:7px;font-weight:600;}
+.form-input,.form-select,.form-textarea{width:100%;background:var(--deep);border:1px solid var(--border);border-radius:4px;padding:11px 14px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:500;color:var(--text);letter-spacing:0.5px;transition:border-color 0.2s;outline:none;-webkit-appearance:none;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--gold-dark);}
+.form-input::placeholder{color:var(--dim);}
+.form-select option{background:var(--deep);}
+.form-textarea{resize:vertical;min-height:80px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-hint{font-size:11px;color:var(--muted);margin-top:5px;letter-spacing:0.5px;}
+
+/* BADGE */
+.badge{font-size:9px;letter-spacing:2px;font-weight:700;padding:4px 10px;border-radius:2px;text-transform:uppercase;display:inline-flex;align-items:center;gap:5px;}
+.badge-gold{background:rgba(201,168,76,0.15);color:var(--gold);border:1px solid rgba(201,168,76,0.3);}
+.badge-live{background:rgba(201,168,76,0.12);color:var(--gold);border:1px solid rgba(201,168,76,0.25);}
+.badge-live::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--gold);animation:blink 1.2s infinite;}
+.badge-pending{background:rgba(255,200,50,0.1);color:#f0c040;border:1px solid rgba(240,192,64,0.25);}
+.badge-approved{background:rgba(50,200,100,0.1);color:#4ecb71;border:1px solid rgba(78,203,113,0.25);}
+.badge-rejected{background:rgba(235,87,87,0.1);color:var(--danger-text);border:1px solid rgba(235,87,87,0.25);}
+.badge-upcoming{background:rgba(255,255,255,0.05);color:var(--muted);border:1px solid var(--border);}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:600;padding:10px 14px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;}
+td{padding:12px 14px;border-bottom:1px solid rgba(201,168,76,0.05);font-weight:500;color:var(--text);letter-spacing:0.5px;}
+tr:hover td{background:rgba(201,168,76,0.02);}
+.rank-badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-size:11px;font-weight:700;}
+.r1{background:rgba(201,168,76,0.2);color:var(--gold);border:1px solid var(--gold-dark);}
+.r2{background:rgba(180,180,180,0.1);color:#aaa;border:1px solid #555;}
+.r3{background:rgba(180,100,50,0.1);color:#c87941;border:1px solid #7a4a28;}
+.rn{background:transparent;color:var(--dim);font-size:10px;}
+
+/* OTP BOXES */
+.otp-group{display:flex;gap:10px;justify-content:center;margin:16px 0;}
+.otp-box{width:48px;height:52px;background:var(--deep);border:1px solid var(--border);border-radius:4px;text-align:center;font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:var(--gold);outline:none;transition:border-color 0.2s;}
+.otp-box:focus{border-color:var(--gold-dark);}
+
+/* AUTH PAGE */
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 20px 40px;}
+.auth-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:40px;width:100%;max-width:420px;}
+.auth-logo{text-align:center;margin-bottom:32px;}
+.auth-title{font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:var(--text);text-align:center;margin-bottom:6px;letter-spacing:1px;}
+.auth-sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:28px;letter-spacing:0.5px;}
+
+/* STEPS INDICATOR */
+.steps-indicator{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:28px;}
+.step-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:'Cinzel',serif;border:1px solid var(--border);color:var(--muted);background:var(--deep);transition:all 0.3s;}
+.step-dot.active{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,0.1);}
+.step-dot.done{border-color:var(--gold-dark);color:var(--black);background:var(--gold);}
+.step-line{width:32px;height:1px;background:var(--border);}
+
+/* ROOM ID SECTION */
+.room-card{background:linear-gradient(135deg,var(--surface2),var(--deep));border:1px solid var(--border2);border-radius:12px;padding:32px;text-align:center;position:relative;overflow:hidden;}
+.room-card::before{content:'';position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:200px;height:200px;background:radial-gradient(ellipse,rgba(201,168,76,0.08) 0%,transparent 70%);pointer-events:none;}
+.room-field{background:var(--deep);border:1px solid var(--border2);border-radius:6px;padding:16px 20px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.room-field-label{font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;}
+.room-field-value{font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:var(--gold);letter-spacing:4px;}
+.room-locked{filter:blur(6px);user-select:none;}
+.copy-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:6px 12px;font-family:'Rajdhani',sans-serif;font-size:11px;letter-spacing:1px;cursor:pointer;border-radius:3px;transition:all 0.2s;white-space:nowrap;}
+.copy-btn:hover{border-color:var(--gold-dark);color:var(--gold);}
+
+/* TOURNAMENT CARD */
+.t-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:all 0.2s;}
+.t-card:hover{border-color:var(--border2);transform:translateY(-3px);}
+.t-card-head{background:linear-gradient(135deg,var(--surface2),var(--deep));padding:20px;border-bottom:1px solid var(--border);}
+.t-card-body{padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:16px;}
+.t-card-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.t-name{font-family:'Cinzel',serif;font-size:17px;font-weight:700;color:var(--text);margin-top:10px;letter-spacing:1px;}
+.t-info-label{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:3px;}
+.t-info-val{font-size:14px;font-weight:600;color:var(--text);}
+.t-info-val.g{color:var(--gold);}
+.progress-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:6px;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold-dark),var(--gold));border-radius:2px;}
+
+/* TABS */
+.tabs{display:flex;gap:2px;background:var(--border);border-radius:5px;padding:3px;width:fit-content;margin-bottom:20px;}
+.tab-btn{background:transparent;border:none;padding:7px 20px;font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-radius:3px;transition:all 0.2s;}
+.tab-btn.active{background:var(--surface2);color:var(--gold);}
+
+/* RULES */
+.rules-content{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:32px;line-height:1.8;}
+.rules-content h2{font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:var(--gold);margin:28px 0 12px;letter-spacing:1px;}
+.rules-content h2:first-child{margin-top:0;}
+.rules-content h3{font-size:14px;font-weight:700;color:var(--text);margin:16px 0 8px;letter-spacing:1px;text-transform:uppercase;}
+.rules-content p{font-size:14px;font-weight:300;color:var(--muted);margin-bottom:10px;}
+.rules-content ul{list-style:none;padding:0;}
+.rules-content ul li{font-size:14px;color:var(--muted);padding:4px 0 4px 18px;position:relative;font-weight:400;}
+.rules-content ul li::before{content:'◆';position:absolute;left:0;color:var(--gold-dark);font-size:7px;top:8px;}
+.rules-content .highlight{background:rgba(201,168,76,0.08);border:1px solid var(--border);border-radius:6px;padding:16px 20px;margin:16px 0;}
+.rules-content .score-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:12px 0;}
+.score-item{background:var(--deep);border:1px solid var(--border);border-radius:6px;padding:14px;text-align:center;}
+.score-val{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--gold);display:block;}
+.score-lbl{font-size:11px;color:var(--muted);letter-spacing:1px;margin-top:4px;display:block;}
+
+/* SUPPORT */
+.support-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;}
+.support-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;text-align:center;transition:all 0.2s;}
+.support-item:hover{border-color:var(--border2);transform:translateY(-3px);}
+.support-icon{font-size:28px;display:block;margin-bottom:12px;}
+.support-title{font-size:15px;font-weight:700;color:var(--text);letter-spacing:1px;margin-bottom:6px;}
+.support-val{font-size:13px;color:var(--gold);letter-spacing:0.5px;}
+.support-hours{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:0.5px;}
+
+/* ADMIN PANEL */
+.admin-sidebar{position:fixed;top:60px;left:0;bottom:0;width:220px;background:var(--deep);border-right:1px solid var(--border);padding:20px 0;z-index:100;overflow-y:auto;}
+.admin-content{margin-left:220px;padding:80px 32px 40px;}
+.sidebar-item{display:flex;align-items:center;gap:10px;padding:11px 20px;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:all 0.2s;border-left:2px solid transparent;}
+.sidebar-item:hover{color:var(--text);background:rgba(201,168,76,0.04);}
+.sidebar-item.active{color:var(--gold);border-left-color:var(--gold);background:rgba(201,168,76,0.06);}
+.sidebar-icon{font-size:14px;width:18px;text-align:center;}
+.admin-section{display:none;}
+.admin-section.active{display:block;}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:28px;}
+.admin-stat{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px;text-align:center;}
+.admin-stat-num{font-family:'Cinzel',serif;font-size:28px;font-weight:700;color:var(--gold);display:block;}
+.admin-stat-label{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:4px;display:block;}
+
+/* PLAYER TEAM PAGE */
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+.player-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px;text-align:center;transition:all 0.2s;}
+.player-card.reserve{border-style:dashed;}
+.player-avatar{width:44px;height:44px;border-radius:50%;background:rgba(201,168,76,0.12);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:16px;font-weight:700;color:var(--gold);margin:0 auto 10px;}
+.player-name{font-size:14px;font-weight:600;color:var(--text);letter-spacing:0.5px;}
+.player-role{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:3px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--surface);border:1px solid var(--gold-dark);color:var(--gold);padding:12px 24px;border-radius:4px;font-size:13px;font-weight:600;letter-spacing:1px;z-index:9999;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.error{border-color:var(--danger-text);color:var(--danger-text);}
+
+/* PRIZE GRID */
+.prize-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.prize-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px;text-align:center;transition:all 0.2s;}
+.prize-card:hover{transform:translateY(-3px);}
+.prize-card.first{border-color:rgba(201,168,76,0.4);background:linear-gradient(180deg,rgba(201,168,76,0.06),var(--surface));}
+.prize-rank{font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:6px;}
+.prize-trophy{font-size:22px;display:block;margin-bottom:6px;}
+.prize-amount{font-family:'Cinzel',serif;font-size:20px;font-weight:700;color:var(--gold);display:block;}
+.prize-label{font-size:11px;color:var(--muted);letter-spacing:1px;margin-top:3px;display:block;}
+
+/* PAYMENT UPLOAD */
+.upload-area{border:2px dashed var(--border);border-radius:8px;padding:28px;text-align:center;cursor:pointer;transition:all 0.2s;}
+.upload-area:hover{border-color:var(--gold-dark);background:rgba(201,168,76,0.03);}
+.upload-area input{display:none;}
+
+/* MOBILE */
+@media(max-width:768px){
+  nav{padding:0 16px;}
+  .admin-sidebar{display:none;}
+  .admin-content{margin-left:0;padding:70px 16px 32px;}
+  .section{padding:50px 16px;}
+  .form-row{grid-template-columns:1fr;}
+  .prize-grid{grid-template-columns:1fr;}
+  .hero-stats{gap:20px;}
+  .auth-box{padding:28px 20px;}
+  .room-card{padding:20px;}
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ══════════ NAVBAR ══════════ -->
+<nav id="main-nav">
+  <div class="nav-logo" onclick="goHome()">
+    <svg width="26" height="26" viewBox="0 0 90 90" fill="none">
+      <polygon points="45,4 86,45 45,86 4,45" fill="none" stroke="#c9a84c" stroke-width="1.5" opacity="0.6"/>
+      <line x1="45" y1="62" x2="45" y2="26" stroke="#c9a84c" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M45 38 Q36 34 34 25 Q34 18 38 18 Q42 18 43 25 L45 32" fill="none" stroke="#c9a84c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M45 38 Q54 34 56 25 Q56 18 52 18 Q48 18 47 25 L45 32" fill="none" stroke="#c9a84c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="37" y1="62" x2="53" y2="62" stroke="#c9a84c" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <span class="nav-logo-text">TANDAV</span>
+  </div>
+  <div class="nav-links" id="nav-public">
+    <button class="nav-btn" onclick="showPage('tournaments-page')">Tournaments</button>
+    <button class="nav-btn" onclick="showPage('rules-page')">Rules</button>
+    <button class="nav-btn" onclick="showPage('support-page')">Support</button>
+    <button class="nav-btn gold" onclick="showPage('login-page')">Login / Register</button>
+  </div>
+  <div class="nav-user" id="nav-user" style="display:none">
+    <span class="nav-user-name" id="nav-user-name"></span>
+    <button class="nav-btn" onclick="showPage('dashboard-page')">My Team</button>
+    <button class="nav-btn" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- ══════════ HOME PAGE ══════════ -->
+<div class="page active" id="home-page">
+  <div class="content">
+    <div class="hero">
+      <div class="hero-glow"></div>
+      <p style="font-size:10px;letter-spacing:6px;color:var(--gold);text-transform:uppercase;margin-bottom:20px;">BGMI Esports Platform · India</p>
+      <div class="hero-emblem" style="margin-bottom:20px;">
+        <svg width="90" height="90" viewBox="0 0 90 90" fill="none">
+          <polygon points="45,4 86,45 45,86 4,45" fill="none" stroke="#c9a84c" stroke-width="1.2" opacity="0.5"/>
+          <polygon points="45,14 76,45 45,76 14,45" fill="none" stroke="#c9a84c" stroke-width="0.6" opacity="0.22"/>
+          <line x1="45" y1="65" x2="45" y2="25" stroke="#c9a84c" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M45 38 Q36 34 34 25 Q34 17 38 17 Q42 17 43 25 L45 32" fill="none" stroke="#c9a84c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M45 38 Q54 34 56 25 Q56 17 52 17 Q48 17 47 25 L45 32" fill="none" stroke="#c9a84c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="37" y1="65" x2="53" y2="65" stroke="#c9a84c" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="39" y1="71" x2="51" y2="71" stroke="#c9a84c" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="45" cy="45" r="2" fill="#c9a84c" opacity="0.3"/>
+        </svg>
+      </div>
+      <h1 class="hero-title">TANDAV</h1>
+      <p class="hero-sub">E · S · P · O · R · T · S</p>
+      <p class="hero-desc">India ka premium BGMI tournament platform. Register karo, compete karo, aur apna naam leaderboard par chamkao.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('login-page')">Register Now</button>
+        <button class="btn-outline" onclick="showPage('tournaments-page')">View Tournaments</button>
+      </div>
+      <div class="hero-stats">
+        <div><span class="stat-num" id="h-players">0</span><span class="stat-label">Players</span></div>
+        <div><span class="stat-num" id="h-teams">0</span><span class="stat-label">Teams</span></div>
+        <div><span class="stat-num" id="h-prize">₹18,000</span><span class="stat-label">Prize Pool</span></div>
+      </div>
+    </div>
+
+    <div class="gold-line"></div>
+
+    <!-- HOW IT WORKS -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-eyebrow">Process</div>
+        <h2 class="section-title">Kaise Kaam Karta Hai</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px;background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+        <div style="background:var(--surface);padding:28px 20px;text-align:center;">
+          <span style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:3px;color:var(--gold-dark);display:block;margin-bottom:10px;">STEP 01</span>
+          <span style="font-size:26px;display:block;margin-bottom:12px;">📝</span>
+          <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;">Register Karo</div>
+          <p style="font-size:12px;color:var(--muted);font-weight:300;line-height:1.7;">Phone se signup karo, team details bharo aur entry fee pay karo.</p>
+        </div>
+        <div style="background:var(--surface);padding:28px 20px;text-align:center;">
+          <span style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:3px;color:var(--gold-dark);display:block;margin-bottom:10px;">STEP 02</span>
+          <span style="font-size:26px;display:block;margin-bottom:12px;">✅</span>
+          <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;">Approval Lo</div>
+          <p style="font-size:12px;color:var(--muted);font-weight:300;line-height:1.7;">Admin payment verify karega. Approved hone par Room ID milega.</p>
+        </div>
+        <div style="background:var(--surface);padding:28px 20px;text-align:center;">
+          <span style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:3px;color:var(--gold-dark);display:block;margin-bottom:10px;">STEP 03</span>
+          <span style="font-size:26px;display:block;margin-bottom:12px;">🎮</span>
+          <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;">Match Khelo</div>
+          <p style="font-size:12px;color:var(--muted);font-weight:300;line-height:1.7;">Room ID aur password se join karo. Fair play mandatory hai.</p>
+        </div>
+        <div style="background:var(--surface);padding:28px 20px;text-align:center;">
+          <span style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:3px;color:var(--gold-dark);display:block;margin-bottom:10px;">STEP 04</span>
+          <span style="font-size:26px;display:block;margin-bottom:12px;">🏆</span>
+          <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px;">Prize Jito</div>
+          <p style="font-size:12px;color:var(--muted);font-weight:300;line-height:1.7;">Results live dikhenge. Winners ko UPI se prize milega.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ LOGIN PAGE ══════════ -->
+<div class="page" id="login-page">
+  <div class="content">
+    <div class="auth-wrap">
+      <div class="auth-box">
+        <div class="auth-logo">
+          <svg width="48" height="48" viewBox="0 0 90 90" fill="none">
+            <polygon points="45,4 86,45 45,86 4,45" fill="none" stroke="#c9a84c" stroke-width="1.5" opacity="0.5"/>
+            <line x1="45" y1="62" x2="45" y2="26" stroke="#c9a84c" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M45 38 Q36 34 34 25 Q34 18 38 18 Q42 18 43 25 L45 32" fill="none" stroke="#c9a84c" stroke-width="2" stroke-linecap="round"/>
+            <path d="M45 38 Q54 34 56 25 Q56 18 52 18 Q48 18 47 25 L45 32" fill="none" stroke="#c9a84c" stroke-width="2" stroke-linecap="round"/>
+            <line x1="37" y1="62" x2="53" y2="62" stroke="#c9a84c" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Step 1: Phone -->
+        <div id="login-step1">
+          <div class="auth-title">Welcome to Tandav</div>
+          <div class="auth-sub">Apna phone number daalo</div>
+          <div class="steps-indicator">
+            <div class="step-dot active">1</div>
+            <div class="step-line"></div>
+            <div class="step-dot">2</div>
+            <div class="step-line"></div>
+            <div class="step-dot">3</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <div style="display:flex;gap:8px;">
+              <div style="background:var(--deep);border:1px solid var(--border);border-radius:4px;padding:11px 12px;font-size:14px;color:var(--muted);white-space:nowrap;">+91</div>
+              <input class="form-input" type="tel" id="login-phone" placeholder="10 digit number" maxlength="10"/>
+            </div>
+          </div>
+          <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="sendOTP()">Send OTP</button>
+          <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:16px;">Admin login? <span style="color:var(--gold);cursor:pointer;" onclick="showPage('admin-login-page')">Click here</span></p>
+        </div>
+
+        <!-- Step 2: OTP -->
+        <div id="login-step2" style="display:none;">
+          <div class="auth-title">OTP Verify Karo</div>
+          <div class="auth-sub" id="otp-sent-to">+91 XXXXXXXXXX par OTP bheja</div>
+          <div class="steps-indicator">
+            <div class="step-dot done">✓</div>
+            <div class="step-line"></div>
+            <div class="step-dot active">2</div>
+            <div class="step-line"></div>
+            <div class="step-dot">3</div>
+          </div>
+          <div class="otp-group">
+            <input class="otp-box" type="text" maxlength="1" oninput="otpNext(this,0)"/>
+            <input class="otp-box" type="text" maxlength="1" oninput="otpNext(this,1)"/>
+            <input class="otp-box" type="text" maxlength="1" oninput="otpNext(this,2)"/>
+            <input class="otp-box" type="text" maxlength="1" oninput="otpNext(this,3)"/>
+          </div>
+          <p style="text-align:center;font-size:11px;color:var(--muted);margin-bottom:16px;">Demo ke liye: <strong style="color:var(--gold);">1234</strong></p>
+          <button class="btn-primary" style="width:100%;" onclick="verifyOTP()">Verify OTP</button>
+          <button class="back-btn" style="width:100%;justify-content:center;margin-top:10px;margin-bottom:0;" onclick="backToStep1()">← Back</button>
+        </div>
+
+        <!-- Step 3: Profile Setup -->
+        <div id="login-step3" style="display:none;">
+          <div class="auth-title">Profile Setup</div>
+          <div class="auth-sub">Ek baar fill karo — save ho jaayega</div>
+          <div class="steps-indicator">
+            <div class="step-dot done">✓</div>
+            <div class="step-line"></div>
+            <div class="step-dot done">✓</div>
+            <div class="step-line"></div>
+            <div class="step-dot active">3</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Your Name</label>
+            <input class="form-input" type="text" id="reg-name" placeholder="eg. Rahul Singh"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Your BGMI ID</label>
+            <input class="form-input" type="text" id="reg-bgmi" placeholder="BGMI Player ID"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">State</label>
+            <select class="form-select" id="reg-state">
+              <option value="">Select State</option>
+              <option>Uttar Pradesh</option><option>Maharashtra</option><option>Delhi</option>
+              <option>Rajasthan</option><option>Punjab</option><option>Bihar</option>
+              <option>Gujarat</option><option>West Bengal</option><option>Other</option>
+            </select>
+          </div>
+          <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="completeProfile()">Complete Setup →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PLAYER DASHBOARD ══════════ -->
+<div class="page" id="dashboard-page">
+  <div class="content">
+    <div class="section">
+      <button class="back-btn" onclick="goHome()">Back to Home</button>
+
+      <!-- Welcome -->
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:32px;">
+        <div>
+          <h1 style="font-family:'Cinzel',serif;font-size:24px;font-weight:700;color:var(--text);letter-spacing:2px;">Welcome, <span style="color:var(--gold);" id="dash-name">Player</span></h1>
+          <p style="font-size:13px;color:var(--muted);margin-top:4px;letter-spacing:0.5px;" id="dash-phone"></p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn-outline btn-sm" onclick="showPage('tournaments-page')">Browse Tournaments</button>
+          <button class="btn-primary btn-sm" onclick="showSection('register-team')">+ Register Team</button>
+        </div>
+      </div>
+
+      <!-- My Team Status -->
+      <div id="no-team-msg" class="card" style="text-align:center;padding:40px;">
+        <p style="font-size:28px;margin-bottom:12px;">🎮</p>
+        <p style="font-size:16px;font-weight:600;color:var(--text);margin-bottom:6px;">Koi team register nahi hai</p>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:20px;">Tournament mein participate karne ke liye apni team banao</p>
+        <button class="btn-primary" onclick="showSection('register-team')">Team Register Karo</button>
+      </div>
+
+      <!-- Team Display (shown after registration) -->
+      <div id="team-display" style="display:none;">
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header">
+            <div>
+              <div class="card-title" id="disp-team-name">—</div>
+              <p style="font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:1px;" id="disp-tournament">—</p>
+            </div>
+            <span class="badge badge-pending" id="team-status-badge">Pending</span>
+          </div>
+
+          <!-- Room ID (locked until approved) -->
+          <div id="room-locked-msg" style="margin-bottom:16px;">
+            <div class="room-card">
+              <p style="font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:16px;">Match Room Details</p>
+              <div class="room-field">
+                <div>
+                  <span class="room-field-label">Room ID</span>
+                  <span class="room-field-value room-locked" id="room-id-val">••••••</span>
+                </div>
+              </div>
+              <div class="room-field">
+                <div>
+                  <span class="room-field-label">Password</span>
+                  <span class="room-field-value room-locked" id="room-pass-val">••••</span>
+                </div>
+              </div>
+              <p style="font-size:11px;color:var(--muted);margin-top:14px;letter-spacing:1px;" id="room-status-msg">🔒 Payment verify hone ke baad Room ID unlock hoga</p>
+            </div>
+          </div>
+
+          <!-- Payment Status -->
+          <div class="card" style="background:var(--deep);border-color:var(--border);">
+            <p style="font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:12px;">Payment Status</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <div>
+                <p style="font-size:13px;color:var(--muted);">Transaction ID: <strong style="color:var(--text);" id="disp-txn">—</strong></p>
+                <p style="font-size:13px;color:var(--muted);margin-top:4px;">UPI paid to: <strong style="color:var(--gold);" id="admin-upi-display">—</strong></p>
+              </div>
+              <span class="badge badge-pending" id="payment-status-badge">Pending Verification</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Players -->
+        <p style="font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:12px;">Team Members</p>
+        <div class="team-grid" id="team-members-display"></div>
+      </div>
+
+      <!-- Register Team Form -->
+      <div id="register-team" style="display:none;margin-top:32px;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Team Registration</div>
+            <button class="back-btn" style="margin:0;" onclick="showSection('none')">← Back</button>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Team Name</label>
+            <input class="form-input" id="reg-team-name" placeholder="eg. PhoenixWarriors"/>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Select Tournament</label>
+            <select class="form-select" id="reg-tournament">
+              <option value="">Choose tournament</option>
+              <option value="showdown1">Tandav Showdown #1 — Squad (₹100/team)</option>
+              <option value="duo1">Tandav Duo Clash (Coming Soon)</option>
+              <option value="solo1">Tandav Solo Grind (Coming Soon)</option>
+            </select>
+          </div>
+
+          <p style="font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin:20px 0 12px;font-weight:600;">4 Main Players</p>
+          <div id="players-form">
+            <div class="form-row" style="margin-bottom:12px;" id="p1-row">
+              <div><label class="form-label">Player 1 Name (Captain)</label><input class="form-input player-name-input" placeholder="Full name" id="p1-name"/></div>
+              <div><label class="form-label">Player 1 BGMI ID</label><input class="form-input player-bgmi-input" placeholder="BGMI ID" id="p1-bgmi"/></div>
+            </div>
+            <div class="form-row" style="margin-bottom:12px;">
+              <div><label class="form-label">Player 2 Name</label><input class="form-input" placeholder="Full name" id="p2-name"/></div>
+              <div><label class="form-label">Player 2 BGMI ID</label><input class="form-input" placeholder="BGMI ID" id="p2-bgmi"/></div>
+            </div>
+            <div class="form-row" style="margin-bottom:12px;">
+              <div><label class="form-label">Player 3 Name</label><input class="form-input" placeholder="Full name" id="p3-name"/></div>
+              <div><label class="form-label">Player 3 BGMI ID</label><input class="form-input" placeholder="BGMI ID" id="p3-bgmi"/></div>
+            </div>
+            <div class="form-row" style="margin-bottom:12px;">
+              <div><label class="form-label">Player 4 Name</label><input class="form-input" placeholder="Full name" id="p4-name"/></div>
+              <div><label class="form-label">Player 4 BGMI ID</label><input class="form-input" placeholder="BGMI ID" id="p4-bgmi"/></div>
+            </div>
+          </div>
+
+          <p style="font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin:20px 0 12px;font-weight:600;">Reserve Player (Optional)</p>
+          <div class="form-row" style="margin-bottom:20px;">
+            <div><label class="form-label">Reserve Name</label><input class="form-input" placeholder="Backup player" id="p5-name"/></div>
+            <div><label class="form-label">Reserve BGMI ID</label><input class="form-input" placeholder="BGMI ID" id="p5-bgmi"/></div>
+          </div>
+          <p class="form-hint" style="margin-bottom:20px;">Reserve player tabhi khel sakta hai jab koi main player unavailable ho.</p>
+
+          <p style="font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin:0 0 12px;font-weight:600;">Payment Details</p>
+          <div class="card" style="background:var(--deep);margin-bottom:16px;border-color:var(--border);">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:6px;">Entry fee UPI par bhejo:</p>
+            <p style="font-family:'Cinzel',serif;font-size:18px;color:var(--gold);letter-spacing:2px;" id="reg-upi-show">Loading...</p>
+            <p style="font-size:11px;color:var(--dim);margin-top:4px;">Amount: ₹100 per team (Squad)</p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">UPI Transaction ID</label>
+            <input class="form-input" id="reg-txn" placeholder="Transaction ID after payment"/>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Payment Screenshot (Optional)</label>
+            <div class="upload-area" onclick="document.getElementById('pay-screenshot').click()">
+              <input type="file" id="pay-screenshot" accept="image/*" onchange="handleScreenshot(this)"/>
+              <p style="font-size:22px;margin-bottom:8px;">📸</p>
+              <p style="font-size:13px;color:var(--muted);">Click to upload screenshot</p>
+              <p style="font-size:11px;color:var(--dim);margin-top:4px;" id="screenshot-name">JPG / PNG accepted</p>
+            </div>
+          </div>
+
+          <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="submitTeam()">Submit Registration →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ TOURNAMENTS PAGE ══════════ -->
+<div class="page" id="tournaments-page">
+  <div class="content">
+    <div class="section">
+      <button class="back-btn" onclick="goHome()">Back to Home</button>
+      <div class="section-header">
+        <div class="section-eyebrow">Compete</div>
+        <h2 class="section-title">Active Tournaments</h2>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="filterT('all',this)">All</button>
+        <button class="tab-btn" onclick="filterT('squad',this)">Squad</button>
+        <button class="tab-btn" onclick="filterT('duo',this)">Duo</button>
+        <button class="tab-btn" onclick="filterT('solo',this)">Solo</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;" id="t-grid">
+
+        <div class="t-card" data-type="squad">
+          <div class="t-card-head">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <span class="badge badge-live">Registrations Open</span>
+              <span class="badge badge-upcoming">Squad</span>
+            </div>
+            <div class="t-name">Tandav Showdown #1</div>
+          </div>
+          <div class="t-card-body">
+            <div><span class="t-info-label">Entry Fee</span><span class="t-info-val g">₹100/team</span></div>
+            <div><span class="t-info-label">Prize Pool</span><span class="t-info-val g">₹18,000</span></div>
+            <div><span class="t-info-label">Format</span><span class="t-info-val">4v4 Squad</span></div>
+            <div><span class="t-info-label">Maps</span><span class="t-info-val">Erangel+</span></div>
+          </div>
+          <div class="t-card-foot">
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px;"><span>Teams</span><span id="t1-count">0 / 16</span></div>
+              <div class="progress-bar"><div class="progress-fill" id="t1-bar" style="width:0%"></div></div>
+            </div>
+            <button class="btn-primary btn-sm" onclick="showPage('login-page')">Register →</button>
+          </div>
+        </div>
+
+        <div class="t-card" data-type="duo">
+          <div class="t-card-head">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <span class="badge badge-upcoming">Coming Soon</span>
+              <span class="badge badge-upcoming">Duo</span>
+            </div>
+            <div class="t-name">Tandav Duo Clash</div>
+          </div>
+          <div class="t-card-body">
+            <div><span class="t-info-label">Entry Fee</span><span class="t-info-val g">₹60/duo</span></div>
+            <div><span class="t-info-label">Prize Pool</span><span class="t-info-val g">TBA</span></div>
+            <div><span class="t-info-label">Format</span><span class="t-info-val">2v2 Duo</span></div>
+            <div><span class="t-info-label">Maps</span><span class="t-info-val">TBA</span></div>
+          </div>
+          <div class="t-card-foot">
+            <div style="flex:1;"><div style="font-size:11px;color:var(--muted);">Registration date TBA</div></div>
+            <button class="btn-outline btn-sm" onclick="toast('Jaldi aa raha hai!')">Notify Me</button>
+          </div>
+        </div>
+
+        <div class="t-card" data-type="solo">
+          <div class="t-card-head">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+              <span class="badge badge-upcoming">Coming Soon</span>
+              <span class="badge badge-upcoming">Solo</span>
+            </div>
+            <div class="t-name">Tandav Solo Grind</div>
+          </div>
+          <div class="t-card-body">
+            <div><span class="t-info-label">Entry Fee</span><span class="t-info-val g">₹30</span></div>
+            <div><span class="t-info-label">Prize Pool</span><span class="t-info-val g">TBA</span></div>
+            <div><span class="t-info-label">Format</span><span class="t-info-val">Solo TPP</span></div>
+            <div><span class="t-info-label">Maps</span><span class="t-info-val">TBA</span></div>
+          </div>
+          <div class="t-card-foot">
+            <div style="flex:1;"><div style="font-size:11px;color:var(--muted);">Registration date TBA</div></div>
+            <button class="btn-outline btn-sm" onclick="toast('Jaldi aa raha hai!')">Notify Me</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prize Pool -->
+      <div style="margin-top:48px;">
+        <div class="section-header">
+          <div class="section-eyebrow">Rewards</div>
+          <h2 class="section-title">Prize Distribution</h2>
+        </div>
+        <div class="prize-grid">
+          <div class="prize-card first">
+            <span class="prize-rank">1st Place</span>
+            <span class="prize-trophy">🥇</span>
+            <span class="prize-amount">₹10,000</span>
+            <span class="prize-label">+ MVP Shoutout</span>
+          </div>
+          <div class="prize-card">
+            <span class="prize-rank">2nd Place</span>
+            <span class="prize-trophy">🥈</span>
+            <span class="prize-amount">₹5,000</span>
+            <span class="prize-label">Runner Up</span>
+          </div>
+          <div class="prize-card">
+            <span class="prize-rank">3rd Place</span>
+            <span class="prize-trophy">🥉</span>
+            <span class="prize-amount">₹2,000</span>
+            <span class="prize-label">3rd Place</span>
+          </div>
+        </div>
+        <div class="card" style="margin-top:12px;text-align:center;">
+          <span class="prize-trophy" style="font-size:18px;">⭐</span>
+          <span style="font-family:'Cinzel',serif;font-size:16px;color:var(--gold);margin-left:8px;">MVP Award: ₹1,000 + Tandav Socials Shoutout</span>
+        </div>
+      </div>
+
+      <!-- Leaderboard -->
+      <div style="margin-top:48px;">
+        <div class="section-header">
+          <div class="section-eyebrow">Rankings</div>
+          <h2 class="section-title">Leaderboard</h2>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table id="leaderboard-table">
+              <thead>
+                <tr>
+                  <th>Rank</th><th>Team</th><th>Matches</th><th>Kills</th><th>Pts</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body">
+                <tr><td colspan="6" style="text-align:center;color:var(--muted);font-size:13px;padding:28px;">First tournament complete hone ke baad live hoga</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ RULES PAGE ══════════ -->
+<div class="page" id="rules-page">
+  <div class="content">
+    <div class="section">
+      <button class="back-btn" onclick="goHome()">Back to Home</button>
+      <div class="section-header">
+        <div class="section-eyebrow">Official</div>
+        <h2 class="section-title">Tandav BGMI Rulebook</h2>
+      </div>
+      <div class="rules-content">
+        <div class="highlight">
+          <p style="font-size:13px;color:var(--gold);font-weight:600;letter-spacing:1px;">Tournament Name: Tandav BGMI Tournament</p>
+          <p style="font-size:13px;color:var(--muted);margin-top:4px;">Hosted By: Tandav eSports &nbsp;|&nbsp; Objective: Competitive, fair, high-energy BGMI experience for players across India</p>
+        </div>
+
+        <h2>Registration Process</h2>
+        <h3>Eligibility</h3>
+        <ul>
+          <li>Players must be 16+ years old</li>
+          <li>Only mobile devices allowed (no emulators)</li>
+          <li>Team size: 4 players per squad</li>
+          <li>Entry fee: ₹100 per team</li>
+        </ul>
+        <h3>Registration Method</h3>
+        <ul>
+          <li>Website par register karo + Discord invite</li>
+          <li>Teams ko match schedule aur rulebook WhatsApp/Discord par milega</li>
+          <li>Registration deadline: Announced on website</li>
+        </ul>
+
+        <h2>Match Format</h2>
+        <ul>
+          <li>Game Type: BGMI – Classic / Custom Room</li>
+          <li>Stages: Qualifiers → Semi-Finals → Grand Finals</li>
+          <li>Map Rotation: Erangel, Miramar, Sanhok</li>
+          <li>Match Duration: Schedule ke hisaab se</li>
+        </ul>
+
+        <h2>Scoring System</h2>
+        <div class="score-grid">
+          <div class="score-item"><span class="score-val">+1</span><span class="score-lbl">Per Kill</span></div>
+          <div class="score-item"><span class="score-val">+10</span><span class="score-lbl">1st Place</span></div>
+          <div class="score-item"><span class="score-val">+6</span><span class="score-lbl">2nd Place</span></div>
+          <div class="score-item"><span class="score-val">+4</span><span class="score-lbl">3rd Place</span></div>
+          <div class="score-item"><span class="score-val">+2</span><span class="score-lbl">MVP Bonus</span></div>
+        </div>
+        <p style="margin-top:12px;"><strong style="color:var(--text);">Tie-Breaker:</strong> Highest kills wali team jeetegi</p>
+
+        <h2>Anti-Cheat Policy</h2>
+        <h3>Strictly Prohibited</h3>
+        <ul>
+          <li>Emulators</li>
+          <li>Hacks / Scripts / Modded APKs</li>
+          <li>Third-party apps</li>
+          <li>Stream sniping</li>
+          <li>Teaming with other squads</li>
+          <li>Intentional disconnects</li>
+        </ul>
+        <h3>Violation Consequences</h3>
+        <ul>
+          <li>Immediate disqualification</li>
+          <li>Permanent ban from all Tandav events</li>
+          <li>Public announcement of violation</li>
+        </ul>
+        <p>Random device checks may be conducted at any time.</p>
+
+        <h2>Player Conduct</h2>
+        <ul>
+          <li>Opponents, casters, aur staff ka respect karo</li>
+          <li>Abusive, vulgar, ya hate speech allowed nahi</li>
+          <li>Warnings, point deductions, ya disqualification ho sakti hai</li>
+        </ul>
+
+        <h2>Prize Distribution</h2>
+        <ul>
+          <li>1st Place: ₹10,000</li>
+          <li>2nd Place: ₹5,000</li>
+          <li>3rd Place: ₹2,000</li>
+          <li>MVP (Overall): ₹1,000 + shoutout on Tandav socials</li>
+        </ul>
+        <p>Winners must submit UPI/bank details within 48 hours of results announcement.</p>
+
+        <h2>Contact & Support</h2>
+        <ul>
+          <li>Discord: Link on website</li>
+          <li>Instagram: @TandavEsports</li>
+          <li>Support Hours: 10 AM – 10 PM IST</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SUPPORT PAGE ══════════ -->
+<div class="page" id="support-page">
+  <div class="content">
+    <div class="section">
+      <button class="back-btn" onclick="goHome()">Back to Home</button>
+      <div class="section-header">
+        <div class="section-eyebrow">Help</div>
+        <h2 class="section-title">Contact & Support</h2>
+      </div>
+      <div class="support-grid" style="margin-bottom:40px;">
+        <div class="support-item">
+          <span class="support-icon">💬</span>
+          <div class="support-title">WhatsApp</div>
+          <div class="support-val">+91 XXXXXXXXXX</div>
+          <div class="support-hours">10 AM – 10 PM IST</div>
+        </div>
+        <div class="support-item" onclick="window.open('https://instagram.com/TandavEsports','_blank')">
+          <span class="support-icon">📸</span>
+          <div class="support-title">Instagram</div>
+          <div class="support-val">@TandavEsports</div>
+          <div class="support-hours">DM karo anytime</div>
+        </div>
+        <div class="support-item">
+          <span class="support-icon">🎮</span>
+          <div class="support-title">Discord</div>
+          <div class="support-val">Link coming soon</div>
+          <div class="support-hours">24/7 community</div>
+        </div>
+        <div class="support-item">
+          <span class="support-icon">📧</span>
+          <div class="support-title">Email</div>
+          <div class="support-val">tandavesports@gmail.com</div>
+          <div class="support-hours">Reply within 24 hrs</div>
+        </div>
+      </div>
+
+      <!-- FAQ -->
+      <div class="section-header">
+        <div class="section-eyebrow">FAQ</div>
+        <h2 class="section-title">Aksar Puche Jaane Wale Sawal</h2>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="card" style="cursor:pointer;" onclick="toggleFaq(this)">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:14px;font-weight:600;color:var(--text);">Room ID kab milega?</span>
+            <span style="color:var(--gold);font-size:18px;">+</span>
+          </div>
+          <div style="display:none;margin-top:12px;font-size:13px;color:var(--muted);line-height:1.7;">Payment verify hone ke baad Room ID aur Password automatically unlock ho jaayega tumhare dashboard par. Notification bhi milega.</div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="toggleFaq(this)">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:14px;font-weight:600;color:var(--text);">Payment verify kitne time mein hoti hai?</span>
+            <span style="color:var(--gold);font-size:18px;">+</span>
+          </div>
+          <div style="display:none;margin-top:12px;font-size:13px;color:var(--muted);line-height:1.7;">Generally 2-4 ghante mein. 10 AM se 10 PM ke beech jo registrations aate hain unhe same day verify kiya jaata hai.</div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="toggleFaq(this)">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:14px;font-weight:600;color:var(--text);">Reserve player kab join kar sakta hai?</span>
+            <span style="color:var(--gold);font-size:18px;">+</span>
+          </div>
+          <div style="display:none;margin-top:12px;font-size:13px;color:var(--muted);line-height:1.7;">Agar koi main player match se pehle unavailable ho, toh reserve player unki jagah khel sakta hai. Admin ko 1 ghante pehle inform karna zaroori hai.</div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="toggleFaq(this)">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:14px;font-weight:600;color:var(--text);">Prize money kaise milega?</span>
+            <span style="color:var(--gold);font-size:18px;">+</span>
+          </div>
+          <div style="display:none;margin-top:12px;font-size:13px;color:var(--muted);line-height:1.7;">Results announce hone ke 48 ghante ke andar winners apna UPI/bank details submit karein. Uske 24 ghante ke andar transfer ho jaayega.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ADMIN LOGIN ══════════ -->
+<div class="page" id="admin-login-page">
+  <div class="content">
+    <div class="auth-wrap">
+      <div class="auth-box">
+        <div class="auth-logo" style="text-align:center;margin-bottom:20px;">
+          <span style="font-size:32px;">🛡️</span>
+        </div>
+        <div class="auth-title">Admin Login</div>
+        <div class="auth-sub">Tandav Esports Control Panel</div>
+        <div class="form-group" style="margin-top:24px;">
+          <label class="form-label">Admin Username</label>
+          <input class="form-input" type="text" id="admin-user" placeholder="admin"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" id="admin-pass" placeholder="Password"/>
+          <p class="form-hint">Demo: username = admin, password = tandav123</p>
+        </div>
+        <button class="btn-primary" style="width:100%;margin-top:8px;" onclick="adminLogin()">Login to Admin Panel</button>
+        <button class="back-btn" style="width:100%;justify-content:center;margin-top:10px;margin-bottom:0;" onclick="showPage('login-page')">← Player Login</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ADMIN PANEL ══════════ -->
+<div class="page" id="admin-page">
+  <!-- Sidebar -->
+  <div class="admin-sidebar">
+    <div style="padding:16px 20px 20px;border-bottom:1px solid var(--border);margin-bottom:8px;">
+      <p style="font-size:9px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;">Admin Panel</p>
+      <p style="font-family:'Cinzel',serif;font-size:14px;color:var(--gold);margin-top:3px;">Tandav</p>
+    </div>
+    <div class="sidebar-item active" onclick="adminNav('overview',this)"><span class="sidebar-icon">📊</span>Overview</div>
+    <div class="sidebar-item" onclick="adminNav('teams',this)"><span class="sidebar-icon">👥</span>Teams</div>
+    <div class="sidebar-item" onclick="adminNav('payments',this)"><span class="sidebar-icon">💰</span>Payments</div>
+    <div class="sidebar-item" onclick="adminNav('room',this)"><span class="sidebar-icon">🎮</span>Room ID</div>
+    <div class="sidebar-item" onclick="adminNav('leaderboard',this)"><span class="sidebar-icon">🏆</span>Leaderboard</div>
+    <div class="sidebar-item" onclick="adminNav('settings',this)"><span class="sidebar-icon">⚙️</span>Settings</div>
+    <div class="sidebar-item" style="position:absolute;bottom:20px;left:0;right:0;" onclick="adminLogout()"><span class="sidebar-icon">🚪</span>Logout</div>
+  </div>
+
+  <div class="admin-content">
+
+    <!-- OVERVIEW -->
+    <div class="admin-section active" id="admin-overview">
+      <h1 style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--text);margin-bottom:24px;letter-spacing:2px;">Dashboard Overview</h1>
+      <div class="admin-grid">
+        <div class="admin-stat"><span class="admin-stat-num" id="a-total-teams">0</span><span class="admin-stat-label">Total Teams</span></div>
+        <div class="admin-stat"><span class="admin-stat-num" id="a-pending">0</span><span class="admin-stat-label">Pending</span></div>
+        <div class="admin-stat"><span class="admin-stat-num" id="a-approved">0</span><span class="admin-stat-label">Approved</span></div>
+        <div class="admin-stat"><span class="admin-stat-num" id="a-revenue">₹0</span><span class="admin-stat-label">Revenue</span></div>
+      </div>
+      <div class="card">
+        <p style="font-size:13px;color:var(--muted);text-align:center;padding:20px;">Recent activity yahan dikhega jab teams register hongi</p>
+      </div>
+    </div>
+
+    <!-- TEAMS -->
+    <div class="admin-section" id="admin-teams">
+      <h1 style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--text);margin-bottom:24px;letter-spacing:2px;">Registered Teams</h1>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Team</th><th>Captain</th><th>Tournament</th><th>Players</th><th>Payment</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="admin-teams-body">
+              <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">Koi team registered nahi hai abhi</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAYMENTS -->
+    <div class="admin-section" id="admin-payments">
+      <h1 style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--text);margin-bottom:24px;letter-spacing:2px;">Payment Verification</h1>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Team</th><th>Phone</th><th>Txn ID</th><th>Screenshot</th><th>Amount</th><th>Action</th></tr>
+            </thead>
+            <tbody id="admin-payments-body">
+              <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">Koi pending payment nahi</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROOM ID -->
+    <div class="admin-section" id="admin-room">
+      <h1 style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--text);margin-bottom:24px;letter-spacing:2px;">Room ID Management</h1>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;">
+        <div class="card">
+          <p style="font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:16px;font-weight:600;">Set Room Details</p>
+          <div class="form-group">
+            <label class="form-label">Room ID</label>
+            <input class="form-input" id="admin-room-id" placeholder="eg. 5678901234"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Room Password</label>
+            <input class="form-input" id="admin-room-pass" placeholder="eg. TNDV"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Match Time</label>
+            <input class="form-input" type="datetime-local" id="admin-match-time"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Visibility</label>
+            <select class="form-select" id="admin-room-visibility">
+              <option value="locked">Locked (only approved teams)</option>
+              <option value="unlocked">Unlocked (all registered)</option>
+            </select>
+          </div>
+          <button class="btn-primary" style="width:100%;" onclick="saveRoomDetails()">Save & Publish Room Details</button>
+        </div>
+        <div class="card">
+          <p style="font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:16px;font-weight:600;">Current Room</p>
+          <div class="room-field" style="margin-bottom:10px;">
+            <div><span class="room-field-label">Room ID</span><span class="room-field-value" id="admin-cur-room">Not set</span></div>
+          </div>
+          <div class="room-field">
+            <div><span class="room-field-label">Password</span><span class="room-field-value" id="admin-cur-pass">Not set</span></div>
+          </div>
+          <div style="margin-top:12px;">
+            <span class="room-field-label">Match Time</span>
+            <p style="font-size:14px;color:var(--text);margin-top:4px;" id="admin-cur-time">Not set</p>
+          </div>
+          <div style="margin-top:12px;">
+            <span class="room-field-label">Status</span>
+            <span class="badge badge-pending" id="admin-room-status-badge" style="margin-top:4px;display:inline-flex;">Locked</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD ADMIN -->
+    <div class="admin-section" id="admin-leaderboard">
+      <h1 style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--text);margin-bottom:24px;letter-spacing:2px;">Update Leaderboard</h1>
+      <div class="card" style="margin-bottom:20px;">
+        <p style="font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:16px;font-weight:600;">Add / Update Team Score</p>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Team Name</label><input class="form-input" id="lb-team" placeholder="Team name"/></div>
+          <div class="form-group"><label class="form-label">Kills</label><input class="form-input" type="number" id="lb-kills" placeholder="0"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">Placement Points</label><input class="form-input" type="number" id="lb-placement" placeholder="0"/></div>
+          <div class="form-group"><label class="form-label">Matches Played</label><input class="form-input" type="number" id="lb-matches" placeholder="0"/></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">MVP</label>
+          <select class="form-select" id="lb-mvp">
+            <option value="no">No</option>
+            <option value="yes">Yes (+2 points)</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="addLeaderboardEntry()">Add to Leaderboard</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table id="admin-lb-table">
+            <thead><tr><th>Rank</th><th>Team</th><th>Matches</th><th>Kills</th><th>Points</th><th>Action</th></tr></thead>
+            <tbody id="admin-lb-body"><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">No entries yet</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="admin-section" id="admin-settings">
+      <h1 style="font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--text);margin-bottom:24px;letter-spacing:2px;">Settings</h1>
+      <div style="display:grid;gap:20px;">
+        <div class="card">
+          <p style="font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:16px;font-weight:600;">UPI Payment Details</p>
+          <div class="form-group">
+            <label class="form-label">Your UPI ID</label>
+            <input class="form-input" id="settings-upi" placeholder="yourname@upi"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Account Name (for players to verify)</label>
+            <input class="form-input" id="settings-upi-name" placeholder="Tandav Esports"/>
+          </div>
+          <button class="btn-primary" onclick="saveSettings()">Save UPI Details</button>
+        </div>
+        <div class="card">
+          <p style="font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:16px;font-weight:600;">Support Info</p>
+          <div class="form-group"><label class="form-label">WhatsApp Number</label><input class="form-input" id="settings-wa" placeholder="+91 XXXXXXXXXX"/></div>
+          <div class="form-group"><label class="form-label">Discord Link</label><input class="form-input" id="settings-discord" placeholder="discord.gg/..."/></div>
+          <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="settings-email" placeholder="tandavesports@gmail.com"/></div>
+          <button class="btn-primary" onclick="saveSettings()">Save Support Info</button>
+        </div>
+        <div class="card">
+          <p style="font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:16px;font-weight:600;">Change Admin Password</p>
+          <div class="form-group"><label class="form-label">New Password</label><input class="form-input" type="password" id="new-pass" placeholder="New password"/></div>
+          <div class="form-group"><label class="form-label">Confirm Password</label><input class="form-input" type="password" id="confirm-pass" placeholder="Confirm password"/></div>
+          <button class="btn-outline" onclick="changePassword()">Update Password</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════ JAVASCRIPT ══════════ -->
+<script>
+// ── STATE ──
+const DB = {
+  user: null,
+  teams: JSON.parse(localStorage.getItem('te_teams')||'[]'),
+  leaderboard: JSON.parse(localStorage.getItem('te_lb')||'[]'),
+  settings: JSON.parse(localStorage.getItem('te_settings')||'{"upi":"tandavesports@upi","upiName":"Tandav Esports","wa":"+91 XXXXXXXXXX","discord":"","email":"tandavesports@gmail.com"}'),
+  room: JSON.parse(localStorage.getItem('te_room')||'{"id":"","pass":"","time":"","visibility":"locked"}'),
+};
+
+function save(key, val) {
+  localStorage.setItem('te_'+key, JSON.stringify(val));
+}
+
+// ── NAVIGATION ──
+let pageHistory = ['home-page'];
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(pageHistory[pageHistory.length-1]!==id) pageHistory.push(id);
+  window.scrollTo(0,0);
+  updateNav();
+  if(id==='dashboard-page') refreshDashboard();
+  if(id==='admin-page') refreshAdmin();
+}
+
+function goHome() {
+  pageHistory = ['home-page'];
+  showPage('home-page');
+}
+
+function updateNav() {
+  const pub = document.getElementById('nav-public');
+  const usr = document.getElementById('nav-user');
+  if(DB.user) {
+    pub.style.display='none'; usr.style.display='flex';
+    document.getElementById('nav-user-name').textContent = DB.user.name||DB.user.phone;
+  } else {
+    pub.style.display='flex'; usr.style.display='none';
+  }
+}
+
+function showSection(id) {
+  ['no-team-msg','team-display','register-team'].forEach(s=>{
+    const el=document.getElementById(s);
+    if(el) el.style.display='none';
+  });
+  if(id!=='none') {
+    const el=document.getElementById(id);
+    if(el) el.style.display='block';
+  }
+}
+
+// ── TOAST ──
+function toast(msg, type='') {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast'+(type?' '+type:'')+' show';
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ── OTP LOGIN ──
+function sendOTP() {
+  const ph=document.getElementById('login-phone').value.trim();
+  if(ph.length!==10||isNaN(ph)){toast('Valid 10-digit number daalo','error');return;}
+  document.getElementById('otp-sent-to').textContent=`+91 ${ph} par OTP bheja (Demo: 1234)`;
+  document.getElementById('login-step1').style.display='none';
+  document.getElementById('login-step2').style.display='block';
+  document.querySelectorAll('.otp-box')[0].focus();
+}
+
+function otpNext(el, idx) {
+  el.value=el.value.replace(/[^0-9]/g,'');
+  if(el.value && idx<3) document.querySelectorAll('.otp-box')[idx+1].focus();
+}
+
+function verifyOTP() {
+  const boxes=document.querySelectorAll('.otp-box');
+  const otp=[...boxes].map(b=>b.value).join('');
+  if(otp!=='1234'){toast('Wrong OTP. Demo: 1234','error');return;}
+  const ph=document.getElementById('login-phone').value.trim();
+  // Check existing user
+  const existing = DB.teams.find(t=>t.phone===ph);
+  if(existing) {
+    DB.user={phone:ph, name:existing.captainName||ph};
+    toast('Welcome back, '+DB.user.name+'!');
+    showPage('dashboard-page');
+  } else {
+    document.getElementById('login-step2').style.display='none';
+    document.getElementById('login-step3').style.display='block';
+  }
+}
+
+function backToStep1() {
+  document.getElementById('login-step2').style.display='none';
+  document.getElementById('login-step1').style.display='block';
+  document.querySelectorAll('.otp-box').forEach(b=>b.value='');
+}
+
+function completeProfile() {
+  const name=document.getElementById('reg-name').value.trim();
+  const bgmi=document.getElementById('reg-bgmi').value.trim();
+  const state=document.getElementById('reg-state').value;
+  if(!name||!bgmi||!state){toast('Sab fields bharo','error');return;}
+  const ph=document.getElementById('login-phone').value.trim();
+  DB.user={phone:ph, name, bgmi, state};
+  toast('Welcome, '+name+'! 🎮');
+  showPage('dashboard-page');
+}
+
+function logout() {
+  DB.user=null; updateNav(); goHome(); toast('Logout ho gaye');
+}
+
+// ── TEAM REGISTRATION ──
+function handleScreenshot(input) {
+  if(input.files[0]) document.getElementById('screenshot-name').textContent='✓ '+input.files[0].name;
+}
+
+function submitTeam() {
+  const tName=document.getElementById('reg-team-name').value.trim();
+  const tournament=document.getElementById('reg-tournament').value;
+  const txn=document.getElementById('reg-txn').value.trim();
+  const p1n=document.getElementById('p1-name').value.trim();
+  const p1b=document.getElementById('p1-bgmi').value.trim();
+  const p2n=document.getElementById('p2-name').value.trim();
+  const p2b=document.getElementById('p2-bgmi').value.trim();
+  const p3n=document.getElementById('p3-name').value.trim();
+  const p3b=document.getElementById('p3-bgmi').value.trim();
+  const p4n=document.getElementById('p4-name').value.trim();
+  const p4b=document.getElementById('p4-bgmi').value.trim();
+  const p5n=document.getElementById('p5-name').value.trim();
+  const p5b=document.getElementById('p5-bgmi').value.trim();
+
+  if(!tName||!tournament||!txn||!p1n||!p1b||!p2n||!p2b||!p3n||!p3b||!p4n||!p4b){
+    toast('Sab required fields bharo','error'); return;
+  }
+
+  const team = {
+    id: Date.now(),
+    teamName: tName,
+    tournament,
+    phone: DB.user.phone,
+    captainName: p1n,
+    txn,
+    paymentStatus: 'pending',
+    registrationStatus: 'pending',
+    players: [
+      {name:p1n,bgmi:p1b,role:'Captain'},
+      {name:p2n,bgmi:p2b,role:'Player 2'},
+      {name:p3n,bgmi:p3b,role:'Player 3'},
+      {name:p4n,bgmi:p4b,role:'Player 4'},
+    ],
+    reserve: p5n?{name:p5n,bgmi:p5b,role:'Reserve'}:null,
+    submittedAt: new Date().toLocaleString('en-IN'),
+  };
+
+  DB.teams.push(team);
+  save('teams', DB.teams);
+  toast('Team registered! Payment verify hone ka wait karo 🎮');
+  showSection('team-display');
+  refreshDashboard();
+  refreshAdmin();
+}
+
+// ── DASHBOARD REFRESH ──
+function refreshDashboard() {
+  if(!DB.user) return;
+  document.getElementById('dash-name').textContent = DB.user.name||DB.user.phone;
+  document.getElementById('dash-phone').textContent = '+91 '+DB.user.phone;
+  document.getElementById('reg-upi-show').textContent = DB.settings.upi||'Not set by admin';
+  document.getElementById('admin-upi-display').textContent = DB.settings.upi||'—';
+
+  const myTeam = DB.teams.find(t=>t.phone===DB.user.phone);
+  if(!myTeam) {
+    showSection('no-team-msg'); return;
+  }
+  showSection('team-display');
+
+  document.getElementById('disp-team-name').textContent = myTeam.teamName;
+  document.getElementById('disp-tournament').textContent = myTeam.tournament;
+  document.getElementById('disp-txn').textContent = myTeam.txn||'—';
+
+  // Status badges
+  const stBadge=document.getElementById('team-status-badge');
+  const pyBadge=document.getElementById('payment-status-badge');
+  const regS=myTeam.registrationStatus;
+  const pyS=myTeam.paymentStatus;
+  stBadge.className='badge '+(regS==='approved'?'badge-approved':regS==='rejected'?'badge-rejected':'badge-pending');
+  stBadge.textContent=regS==='approved'?'Approved':regS==='rejected'?'Rejected':'Pending';
+  pyBadge.className='badge '+(pyS==='verified'?'badge-approved':pyS==='rejected'?'badge-rejected':'badge-pending');
+  pyBadge.textContent=pyS==='verified'?'Payment Verified':pyS==='rejected'?'Payment Rejected':'Pending Verification';
+
+  // Room ID
+  const roomMsg=document.getElementById('room-status-msg');
+  if(regS==='approved'&&DB.room.id) {
+    document.getElementById('room-id-val').textContent=DB.room.id;
+    document.getElementById('room-pass-val').textContent=DB.room.pass;
+    document.getElementById('room-id-val').classList.remove('room-locked');
+    document.getElementById('room-pass-val').classList.remove('room-locked');
+    roomMsg.textContent='✅ Room unlocked! Match se 30 min pehle join karo';
+    roomMsg.style.color='var(--success-text)';
+
+    // Add copy buttons
+    const rf=document.querySelectorAll('.room-field');
+    if(rf[0]&&!rf[0].querySelector('.copy-btn')) {
+      const cb1=document.createElement('button');
+      cb1.className='copy-btn';cb1.textContent='Copy';
+      cb1.onclick=()=>{navigator.clipboard.writeText(DB.room.id);toast('Room ID copied!');};
+      rf[0].appendChild(cb1);
+      const cb2=document.createElement('button');
+      cb2.className='copy-btn';cb2.textContent='Copy';
+      cb2.onclick=()=>{navigator.clipboard.writeText(DB.room.pass);toast('Password copied!');};
+      if(rf[1]) rf[1].appendChild(cb2);
+    }
+  } else {
+    document.getElementById('room-id-val').classList.add('room-locked');
+    document.getElementById('room-pass-val').classList.add('room-locked');
+    roomMsg.textContent='🔒 Payment verify hone ke baad Room ID unlock hoga';
+    roomMsg.style.color='';
+  }
+
+  // Players
+  const cont=document.getElementById('team-members-display');
+  cont.innerHTML='';
+  const allPlayers=myTeam.reserve?[...myTeam.players,myTeam.reserve]:myTeam.players;
+  allPlayers.forEach(p=>{
+    const initials=p.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+    const isReserve=p.role==='Reserve';
+    cont.innerHTML+=`<div class="player-card${isReserve?' reserve':''}">
+      <div class="player-avatar">${initials}</div>
+      <div class="player-name">${p.name}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px;letter-spacing:0.5px;">${p.bgmi}</div>
+      <div class="player-role">${p.role}${isReserve?' (Backup)':''}</div>
+    </div>`;
+  });
+
+  // Stats
+  const total=DB.teams.length;
+  document.getElementById('h-players').textContent=total*4;
+  document.getElementById('h-teams').textContent=total;
+  document.getElementById('t1-count').textContent=total+' / 16';
+  document.getElementById('t1-bar').style.width=Math.min(100,total/16*100)+'%';
+}
+
+// ── ADMIN ──
+function adminLogin() {
+  const u=document.getElementById('admin-user').value.trim();
+  const p=document.getElementById('admin-pass').value.trim();
+  if(u==='admin'&&p==='tandav123') {
+    showPage('admin-page'); toast('Admin panel mein welcome!');
+    loadAdminSettings();
+  } else {
+    toast('Wrong credentials','error');
+  }
+}
+
+function adminLogout() {
+  goHome(); toast('Admin logout ho gaye');
+}
+
+function adminNav(section, el) {
+  document.querySelectorAll('.sidebar-item').forEach(s=>s.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('admin-'+section).classList.add('active');
+  refreshAdmin();
+}
+
+function refreshAdmin() {
+  const t=DB.teams;
+  const approved=t.filter(x=>x.registrationStatus==='approved').length;
+  const pending=t.filter(x=>x.registrationStatus==='pending').length;
+  document.getElementById('a-total-teams').textContent=t.length;
+  document.getElementById('a-pending').textContent=pending;
+  document.getElementById('a-approved').textContent=approved;
+  document.getElementById('a-revenue').textContent='₹'+(approved*100);
+
+  // Teams table
+  const tb=document.getElementById('admin-teams-body');
+  if(t.length===0){tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">Koi team registered nahi</td></tr>';}
+  else{
+    tb.innerHTML=t.map((tm,i)=>`
+      <tr>
+        <td><strong>${tm.teamName}</strong></td>
+        <td>${tm.captainName}</td>
+        <td style="font-size:11px;">${tm.tournament}</td>
+        <td>${tm.players.length}${tm.reserve?'+1':''}</td>
+        <td><span class="badge ${tm.paymentStatus==='verified'?'badge-approved':'badge-pending'}">${tm.paymentStatus==='verified'?'Verified':'Pending'}</span></td>
+        <td><span class="badge ${tm.registrationStatus==='approved'?'badge-approved':tm.registrationStatus==='rejected'?'badge-rejected':'badge-pending'}">${tm.registrationStatus}</span></td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${tm.registrationStatus!=='approved'?`<button class="btn-primary btn-sm" onclick="approveTeam(${i})">Approve</button>`:''}
+          ${tm.registrationStatus!=='rejected'?`<button class="btn-outline btn-sm btn-danger" onclick="rejectTeam(${i})">Reject</button>`:''}
+        </td>
+      </tr>`).join('');
+  }
+
+  // Payments table
+  const pb=document.getElementById('admin-payments-body');
+  const pendingPay=t.filter(x=>x.paymentStatus==='pending');
+  if(pendingPay.length===0){pb.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">Sab payments verified</td></tr>';}
+  else{
+    pb.innerHTML=pendingPay.map((tm,i)=>{
+      const realIdx=DB.teams.findIndex(x=>x.id===tm.id);
+      return `<tr>
+        <td><strong>${tm.teamName}</strong></td>
+        <td>${tm.phone}</td>
+        <td style="font-size:12px;color:var(--gold);">${tm.txn}</td>
+        <td><span style="font-size:11px;color:var(--muted);">Check manually</span></td>
+        <td>₹100</td>
+        <td style="display:flex;gap:6px;">
+          <button class="btn-primary btn-sm" onclick="verifyPayment(${realIdx})">Verify ✓</button>
+          <button class="btn-outline btn-sm btn-danger" onclick="rejectPayment(${realIdx})">Reject</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Leaderboard admin
+  const lbb=document.getElementById('admin-lb-body');
+  if(DB.leaderboard.length===0){lbb.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">No entries</td></tr>';}
+  else{
+    const sorted=[...DB.leaderboard].sort((a,b)=>b.points-a.points);
+    lbb.innerHTML=sorted.map((e,i)=>`<tr>
+      <td><span class="rank-badge ${i===0?'r1':i===1?'r2':i===2?'r3':'rn'}">${i+1}</span></td>
+      <td><strong>${e.team}</strong></td>
+      <td>${e.matches}</td>
+      <td>${e.kills}</td>
+      <td style="color:var(--gold);font-weight:700;">${e.points}</td>
+      <td><button class="btn-outline btn-sm" onclick="removeLbEntry('${e.team}')">Remove</button></td>
+    </tr>`).join('');
+  }
+
+  // Room
+  if(DB.room.id){
+    document.getElementById('admin-cur-room').textContent=DB.room.id;
+    document.getElementById('admin-cur-pass').textContent=DB.room.pass;
+    document.getElementById('admin-cur-time').textContent=DB.room.time||'Not set';
+    document.getElementById('admin-room-status-badge').textContent=DB.room.visibility==='unlocked'?'Unlocked':'Locked';
+    document.getElementById('admin-room-status-badge').className='badge '+(DB.room.visibility==='unlocked'?'badge-approved':'badge-pending');
+  }
+}
+
+function approveTeam(idx) {
+  DB.teams[idx].registrationStatus='approved';
+  save('teams',DB.teams); refreshAdmin(); refreshDashboard();
+  toast('Team approved! ✅');
+}
+
+function rejectTeam(idx) {
+  DB.teams[idx].registrationStatus='rejected';
+  save('teams',DB.teams); refreshAdmin(); refreshDashboard();
+  toast('Team rejected');
+}
+
+function verifyPayment(idx) {
+  DB.teams[idx].paymentStatus='verified';
+  save('teams',DB.teams); refreshAdmin(); refreshDashboard();
+  toast('Payment verified! ✅');
+}
+
+function rejectPayment(idx) {
+  DB.teams[idx].paymentStatus='rejected';
+  save('teams',DB.teams); refreshAdmin(); refreshDashboard();
+  toast('Payment rejected');
+}
+
+function saveRoomDetails() {
+  DB.room.id=document.getElementById('admin-room-id').value.trim();
+  DB.room.pass=document.getElementById('admin-room-pass').value.trim();
+  DB.room.time=document.getElementById('admin-match-time').value;
+  DB.room.visibility=document.getElementById('admin-room-visibility').value;
+  if(!DB.room.id||!DB.room.pass){toast('Room ID aur password daalo','error');return;}
+  save('room',DB.room); refreshAdmin(); refreshDashboard();
+  toast('Room details saved! ✅');
+}
+
+function saveSettings() {
+  DB.settings.upi=document.getElementById('settings-upi').value.trim()||DB.settings.upi;
+  DB.settings.upiName=document.getElementById('settings-upi-name').value.trim()||DB.settings.upiName;
+  DB.settings.wa=document.getElementById('settings-wa').value.trim()||DB.settings.wa;
+  DB.settings.discord=document.getElementById('settings-discord').value.trim()||DB.settings.discord;
+  DB.settings.email=document.getElementById('settings-email').value.trim()||DB.settings.email;
+  save('settings',DB.settings);
+  toast('Settings saved! ✅');
+}
+
+function loadAdminSettings() {
+  document.getElementById('settings-upi').value=DB.settings.upi||'';
+  document.getElementById('settings-upi-name').value=DB.settings.upiName||'';
+  document.getElementById('settings-wa').value=DB.settings.wa||'';
+  document.getElementById('settings-discord').value=DB.settings.discord||'';
+  document.getElementById('settings-email').value=DB.settings.email||'';
+  if(DB.room.id){
+    document.getElementById('admin-room-id').value=DB.room.id;
+    document.getElementById('admin-room-pass').value=DB.room.pass;
+  }
+}
+
+function changePassword() {
+  const np=document.getElementById('new-pass').value;
+  const cp=document.getElementById('confirm-pass').value;
+  if(!np||np!==cp){toast('Passwords match nahi karte','error');return;}
+  toast('Password updated! (Demo mode mein save nahi hoga)');
+}
+
+function addLeaderboardEntry() {
+  const team=document.getElementById('lb-team').value.trim();
+  const kills=parseInt(document.getElementById('lb-kills').value)||0;
+  const placement=parseInt(document.getElementById('lb-placement').value)||0;
+  const matches=parseInt(document.getElementById('lb-matches').value)||0;
+  const mvp=document.getElementById('lb-mvp').value==='yes';
+  if(!team){toast('Team naam daalo','error');return;}
+  const existing=DB.leaderboard.findIndex(e=>e.team===team);
+  const entry={team,kills,matches,points:kills+placement+(mvp?2:0)};
+  if(existing>=0) DB.leaderboard[existing]=entry;
+  else DB.leaderboard.push(entry);
+  save('lb',DB.leaderboard);
+  updatePublicLeaderboard();
+  refreshAdmin();
+  toast('Leaderboard updated! ✅');
+  document.getElementById('lb-team').value='';
+  document.getElementById('lb-kills').value='';
+  document.getElementById('lb-placement').value='';
+  document.getElementById('lb-matches').value='';
+}
+
+function removeLbEntry(team) {
+  DB.leaderboard=DB.leaderboard.filter(e=>e.team!==team);
+  save('lb',DB.leaderboard); updatePublicLeaderboard(); refreshAdmin();
+  toast('Entry removed');
+}
+
+function updatePublicLeaderboard() {
+  const tbody=document.getElementById('leaderboard-body');
+  if(DB.leaderboard.length===0){
+    tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">First tournament complete hone ke baad live hoga</td></tr>';
+    return;
+  }
+  const sorted=[...DB.leaderboard].sort((a,b)=>b.points-a.points);
+  tbody.innerHTML=sorted.map((e,i)=>`<tr ${i===0?'style="color:var(--gold)"':''}>
+    <td><span class="rank-badge ${i===0?'r1':i===1?'r2':i===2?'r3':'rn'}">${i+1}</span></td>
+    <td><strong>${e.team}</strong></td>
+    <td>${e.matches}</td>
+    <td>${e.kills}</td>
+    <td style="font-weight:700;${i===0?'color:var(--gold)':''}">${e.points}</td>
+    <td><span class="badge badge-approved">Active</span></td>
+  </tr>`).join('');
+}
+
+// ── TOURNAMENT FILTER ──
+function filterT(type,btn) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.t-card').forEach(c=>{
+    c.style.display=(type==='all'||c.dataset.type===type)?'':'none';
+  });
+}
+
+// ── FAQ TOGGLE ──
+function toggleFaq(el) {
+  const content=el.querySelector('div:last-child');
+  const icon=el.querySelector('span:last-child');
+  if(content.style.display==='none'){content.style.display='block';icon.textContent='−';}
+  else{content.style.display='none';icon.textContent='+';}
+}
+
+// ── INIT ──
+window.addEventListener('load',()=>{
+  updatePublicLeaderboard();
+  updateNav();
+  // Animate stats
+  function countUp(id,target,pre='',suf=''){
+    let n=0;const el=document.getElementById(id);
+    if(!el)return;
+    const step=Math.max(1,Math.ceil(target/40));
+    const t=setInterval(()=>{n+=step;if(n>=target){el.textContent=pre+target+suf;clearInterval(t);}else el.textContent=pre+n+suf;},40);
+  }
+  setTimeout(()=>{
+    countUp('h-players',DB.teams.length*4);
+    countUp('h-teams',DB.teams.length);
+  },600);
+});
+</script>
+</body>
+</html>
